@@ -124,8 +124,13 @@ fn mailbox_name(path: &SessionPath) -> String {
 #[cfg(not(feature = "atm"))]
 pub struct AtmBridge;
 
+// These stubs must keep the exact signatures of their `feature = "atm"`
+// counterparts, otherwise callers compiled without the feature stop matching
+// the ones compiled with it. That parity is why the Result wrapper stays here
+// even though this branch can only ever produce `Ok(None)`.
 #[cfg(not(feature = "atm"))]
-pub fn start_atm_bridge(
+#[allow(clippy::unnecessary_wraps)]
+pub const fn start_atm_bridge(
     _path: &SessionPath,
     _app_log_root: &Path,
     _enabled: bool,
@@ -134,7 +139,7 @@ pub fn start_atm_bridge(
 }
 
 #[cfg(not(feature = "atm"))]
-pub fn drain_atm_bridge<O>(_master: &mut MasterSession<O>, _bridge: &AtmBridge)
+pub const fn drain_atm_bridge<O>(_master: &mut MasterSession<O>, _bridge: &AtmBridge)
 where
     O: crate::OutputObserver,
 {

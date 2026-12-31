@@ -371,12 +371,10 @@ fn output_text(output: &Output) -> String {
 fn wait_for_attached(env: &TestEnv, session: &str) -> Result<()> {
     wait_for(
         || {
-            env.run(&["list"])
-                .map(|output| {
-                    let text = output_text(&output);
-                    text.contains(session) && text.contains("[attached]")
-                })
-                .unwrap_or(false)
+            env.run(&["list"]).is_ok_and(|output| {
+                let text = output_text(&output);
+                text.contains(session) && text.contains("[attached]")
+            })
         },
         Duration::from_secs(5),
         &format!("session {session} to become attached"),
@@ -698,8 +696,7 @@ fn stale_session_is_reported_and_can_be_recreated() -> Result<()> {
     wait_for(
         || {
             env.run(&["list"])
-                .map(|output| output_text(&output).contains("[stale]"))
-                .unwrap_or(false)
+                .is_ok_and(|output| output_text(&output).contains("[stale]"))
         },
         Duration::from_secs(3),
         "stale-case to become stale in list output",
